@@ -91,7 +91,7 @@ export default function BottomOverlay({
         <Badge variant="ghost" className={priceClass}>
           <RiMoneyDollarCircleLine size={14} />
           <span className="m-0 text-[18px] font-semibold leading-none text-white max-[750px]:text-sm max-[450px]:text-xs">
-            USDT:
+            USDC:
           </span>
           <PriceValue value={prices.usdt} unit="T" />
         </Badge>
