@@ -424,12 +424,12 @@ export function useWeatherApp() {
     const isFa = checkPersianCharacters(cityFromStorage(localStorage.getItem("last_search")));
     try {
       const res = await fetch(
-        "https://apiv2.nobitex.ir/market/stats?srcCurrency=usdt,btc&dstCurrency=rls,usdt",
+        "https://apiv2.nobitex.ir/market/stats?srcCurrency=usdc,btc,rls&dstCurrency=rls,usdt&dstCurrency=rls,usdc&dstCurrency=rls,btc",
       );
       const data = (await res.json()) as {
         stats?: Record<string, { latest: number }>;
       };
-      if (!data?.stats?.["usdt-rls"] || !data.stats["btc-usdt"]) {
+      if (!data?.stats?.["usdc-rls"] || !data.stats["btc-usdt"]) {
         setPrices((p: PricesState) => ({
           ...p,
           btc: isFa ? "خطا" : "error",
@@ -440,7 +440,7 @@ export function useWeatherApp() {
       setPrices((p: PricesState) => ({
         ...p,
         btc: formatNumber(data.stats!["btc-usdt"].latest),
-        usdt: formatNumber(Math.round(data.stats!["usdt-rls"].latest / 10)),
+        usdt: formatNumber(Math.round(data.stats!["usdc-rls"].latest / 10)),
       }));
     } catch {
       setPrices((p: PricesState) => ({
