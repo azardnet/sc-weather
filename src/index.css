@@ -84,7 +84,7 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0% 0 0 / 0.141);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
@@ -117,11 +117,13 @@
 }
 
 @keyframes logo-fill {
+
   0%,
   50%,
   100% {
     fill: hsl(32 100% 40%);
   }
+
   25%,
   75% {
     fill: hsl(66 100% 40%);
@@ -132,6 +134,7 @@
   0% {
     stroke-dashoffset: 565px;
   }
+
   100% {
     stroke-dashoffset: 40px;
   }
@@ -148,6 +151,7 @@
   from {
     transform: translate3d(-50%, 0, 0);
   }
+
   to {
     transform: translate3d(0, 0, 0);
   }
