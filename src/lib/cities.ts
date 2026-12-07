@@ -371,4 +371,14 @@ export const CITY_HAVE_VIDEO: CityVideoMeta[] = [
       },
     ],
   },
+  {
+    name: "ardabil",
+    id: 143083,
+    videos: [
+      {
+        channel: "",
+        link: "",
+      },
+    ],
+  },
 ];
