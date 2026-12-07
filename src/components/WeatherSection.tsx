@@ -20,7 +20,6 @@ interface WeatherSectionProps {
   news: string;
   animationDuration: number;
   newsFontSize: number;
-  glassIntensity: number;
   prices: PricesState;
   mapOverlayInterval: boolean;
   color: string;
@@ -49,7 +48,6 @@ export default function WeatherSection({
   news,
   animationDuration,
   newsFontSize,
-  glassIntensity,
   prices,
   mapOverlayInterval,
   color,
@@ -146,7 +144,6 @@ export default function WeatherSection({
           news={news}
           animationDuration={animationDuration}
           newsFontSize={newsFontSize}
-          glassIntensity={glassIntensity}
           prices={prices}
         />
       </div>

@@ -14,7 +14,7 @@ import { formatTemp } from "./lib/format";
 import { cn } from "@/lib/utils";
 
 export default function App() {
-  const { mainVisible, clockTheme, glassIntensity, header, weatherSection, portalModal, settings } =
+  const { mainVisible, clockTheme, header, weatherSection, portalModal, settings } =
     useWeatherApp();
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
 
@@ -28,7 +28,6 @@ export default function App() {
     usdt: prices.usdt,
     gold: prices.gold,
     clock,
-    glassIntensity,
     onOpenSettings: header.onOpenSettings,
   };
 
