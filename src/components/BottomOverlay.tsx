@@ -42,18 +42,18 @@ function PriceItem({
   unit: string;
 }) {
   return (
-    <div className="inline-flex items-center gap-1.5 font-sans text-sm text-white [direction:ltr] light:text-black max-[750px]:text-xs">
-      <span className="flex shrink-0 items-center opacity-70">{icon}</span>
-      <span className="text-[11px] font-medium tracking-[0.1em] text-white/55 light:text-black/55 max-[750px]:text-[10px]">
+    <div className="inline-flex items-center gap-1.5 font-sans text-sm leading-none text-white [direction:ltr] light:text-black max-[750px]:text-xs">
+      <span className="flex shrink-0 -translate-y-[2px] items-center opacity-70">{icon}</span>
+      <span className="text-[11px] leading-none font-medium tracking-[0.1em] text-white/55 light:text-black/55 max-[750px]:text-[10px]">
         {label}
       </span>
-      <span className="flex items-center font-semibold leading-none tabular-nums">
+      <span className="inline-flex items-center font-semibold leading-none tabular-nums">
         {value == null ? (
           <RiLoader4Line size={14} className="animate-spin opacity-80" />
         ) : (
           <>
             <span>{value}</span>
-            <span className="ms-0.5 text-[85%] opacity-75">{unit}</span>
+            <span className="ms-0.5 text-[85%] leading-none opacity-75">{unit}</span>
           </>
         )}
       </span>
@@ -73,12 +73,14 @@ export default function BottomOverlay({
       <div className="flex flex-wrap items-center justify-between gap-3 px-9 py-2.5 max-[750px]:px-5 max-[750px]:py-2">
         <span
           className={cn(
-            "inline-flex shrink-0 items-center gap-2 font-sans text-sm text-white/85 transition-colors duration-[250ms] light:text-black/80 max-[750px]:text-xs",
+            "inline-flex shrink-0 items-center gap-2 font-sans text-sm leading-none text-white/85 transition-colors duration-[250ms] light:text-black/80 max-[750px]:text-xs",
             speed.trend === "top" && "text-emerald-300 light:text-emerald-700",
             speed.trend === "down" && "text-rose-300 light:text-rose-700",
           )}
         >
-          <SpeedIcon status={speed.status} />
+          <span className="flex shrink-0 -translate-y-[2px] items-center">
+            <SpeedIcon status={speed.status} />
+          </span>
           <span className="leading-none tabular-nums">{speed.text}</span>
         </span>
 
@@ -97,7 +99,7 @@ export default function BottomOverlay({
       </div>
 
       {news ? (
-        <div className="flex min-h-10 w-full items-center overflow-hidden border-t border-white/8 bg-black/18 py-2.5 light:border-black/8 light:bg-white/25 max-[750px]:min-h-9 max-[750px]:py-2">
+        <div className="flex min-h-12 w-full items-center overflow-hidden border-t border-white/8 bg-black/18 py-4 light:border-black/8 light:bg-white/25 max-[750px]:min-h-10 max-[750px]:py-3">
           <div className="flex min-w-0 flex-1 items-center overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]">
             <span
               className="news-marquee inline-flex font-sans leading-snug font-medium text-white/90 light:text-black/85"
