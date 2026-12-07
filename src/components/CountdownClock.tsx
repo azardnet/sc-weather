@@ -1,10 +1,11 @@
 import { useState } from "react";
 
 import type { OverlayClockProps } from "./ClockOverlay";
-import { OverlayClockShell, OverlayHeader, OverlayPrices } from "./ClockOverlay";
+import { OverlayClockShell, OverlayHeader, OverlayPrices, overlayGlassProps } from "./ClockOverlay";
 import MotivationalQuote from "./MotivationalQuote";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { Button } from "@/components/ui/button";
-import { useMotivationalQuote } from "@/hooks/useMotivationalQuote";
 import {
   RiAddLine,
   RiCalendarLine,
@@ -12,6 +13,7 @@ import {
   RiDeleteBinLine,
   RiPencilLine,
 } from "@/components/ui/icon";
+import { useMotivationalQuote } from "@/hooks/useMotivationalQuote";
 import {
   type CountdownGoal,
   type CountdownRemaining,
@@ -109,10 +111,12 @@ export default function CountdownClock({
   usdt,
   gold,
   clock,
+  glassIntensity,
   onOpenSettings,
 }: OverlayClockProps & { onOpenSettings: () => void }) {
   const [hours = "", minutes = ""] = clock.hour.split(":");
   const seconds = clock.second.replace(/^:/, "");
+  const { tint, blur } = overlayGlassProps(glassIntensity);
   const quote = useMotivationalQuote();
   const [goal, setGoal] = useState<CountdownGoal | null>(() => loadCountdownGoal());
   const [editing, setEditing] = useState(() => loadCountdownGoal() === null);
@@ -186,9 +190,15 @@ export default function CountdownClock({
   return (
     <OverlayClockShell
       onOpenSettings={onOpenSettings}
-      className="bg-[#05070b] text-zinc-100 bg-[radial-gradient(90%_70%_at_50%_0%,rgba(251,191,36,0.08),transparent_58%)]"
+      glassIntensity={glassIntensity}
+      className="bg-[#05070b] text-zinc-100 bg-[radial-gradient(85%_65%_at_25%_15%,rgba(251,191,36,0.12),transparent_60%),radial-gradient(70%_55%_at_80%_85%,rgba(56,189,248,0.1),transparent_60%)]"
     >
-      <OverlayHeader city={city} temperature={temperature} date={date} />
+      <OverlayHeader
+        city={city}
+        temperature={temperature}
+        date={date}
+        glassIntensity={glassIntensity}
+      />
 
       <div
         className="flex max-h-[68vh] w-full max-w-[1680px] flex-col items-center justify-center gap-[clamp(20px,3vw,56px)] overflow-y-auto lg:flex-row"
@@ -217,7 +227,7 @@ export default function CountdownClock({
 
         <div className="w-full max-w-[520px]" dir="rtl">
           {editing ? (
-            <div className="flex flex-col gap-4 rounded-[28px] border border-white/10 bg-white/4 p-4 backdrop-blur-sm">
+            <GlassCard tint={tint} blur={blur} className="flex flex-col gap-4 rounded-[28px] p-4">
               <input
                 value={draft.name}
                 onChange={(event) =>
@@ -337,85 +347,98 @@ export default function CountdownClock({
 
               <div className="flex items-center justify-between gap-2">
                 {goal ? (
-                  <Button
+                  <GlassButton
                     type="button"
-                    variant="ghost"
-                    className="text-white/45 hover:bg-white/10 hover:text-white"
+                    size="sm"
+                    material="clear"
+                    className="text-rose-300"
                     onClick={() => persistGoal(null)}
                   >
                     <RiDeleteBinLine />
                     حذف
-                  </Button>
+                  </GlassButton>
                 ) : (
                   <span />
                 )}
                 <div className="flex items-center gap-2">
                   {goal ? (
-                    <Button
+                    <GlassButton
                       type="button"
-                      variant="ghost"
-                      className="text-white/55 hover:bg-white/10 hover:text-white"
+                      size="sm"
+                      material="clear"
                       onClick={() => {
                         setDraft(draftFromGoal(goal));
                         setEditing(false);
                       }}
                     >
                       انصراف
-                    </Button>
+                    </GlassButton>
                   ) : null}
-                  <Button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     disabled={!draft.name.trim()}
-                    className="bg-amber-300 text-black hover:bg-amber-200 disabled:opacity-40"
+                    className="bg-amber-300 text-black disabled:opacity-40"
                     onClick={saveDraft}
                   >
                     <RiCheckLine />
                     ذخیره
-                  </Button>
+                  </GlassButton>
                 </div>
               </div>
-            </div>
+            </GlassCard>
           ) : goal && remaining ? (
-            <button
-              type="button"
-              onClick={startEditing}
-              className="flex w-full flex-col items-center gap-4 rounded-[28px] border border-white/8 bg-white/4 px-6 py-7 text-center transition-colors hover:border-white/16 hover:bg-white/6"
+            <GlassCard
+              tint={tint}
+              blur={blur}
+              className="w-full cursor-pointer rounded-[28px] p-0 transition-transform active:scale-[0.99]"
             >
-              <span className="flex items-center gap-2 text-[13px] tracking-[0.18em] text-amber-200/55">
-                <RiPencilLine className="size-3.5" />
-                هدف
-              </span>
-              <span className="max-w-full break-words text-[clamp(28px,3.4vw,44px)] leading-tight font-medium text-white">
-                {goal.name}
-              </span>
-              {remaining.expired ? (
-                <span className="rounded-full bg-amber-300/15 px-4 py-1.5 text-[clamp(14px,1.6vw,18px)] text-amber-200">
-                  زمان این هدف رسید
+              <button
+                type="button"
+                onClick={startEditing}
+                className="flex w-full cursor-pointer flex-col items-center gap-4 px-6 py-7 text-center"
+              >
+                <span className="flex items-center gap-2 text-[13px] tracking-[0.18em] text-amber-200/55">
+                  <RiPencilLine className="size-3.5" />
+                  هدف
                 </span>
-              ) : (
-                <CountdownUnits remaining={remaining} />
-              )}
-              <span className="flex items-center gap-2 text-[clamp(12px,1.3vw,15px)] text-white/35">
-                <RiCalendarLine className="size-3.5" />
-                {formatTargetLabel(goal.targetAt)}
-              </span>
-            </button>
+                <span className="max-w-full break-words text-[clamp(28px,3.4vw,44px)] leading-tight font-medium text-white">
+                  {goal.name}
+                </span>
+                {remaining.expired ? (
+                  <span className="rounded-full bg-amber-300/15 px-4 py-1.5 text-[clamp(14px,1.6vw,18px)] text-amber-200">
+                    زمان این هدف رسید
+                  </span>
+                ) : (
+                  <CountdownUnits remaining={remaining} />
+                )}
+                <span className="flex items-center gap-2 text-[clamp(12px,1.3vw,15px)] text-white/35">
+                  <RiCalendarLine className="size-3.5" />
+                  {formatTargetLabel(goal.targetAt)}
+                </span>
+              </button>
+            </GlassCard>
           ) : (
-            <button
-              type="button"
-              onClick={startEditing}
-              className="flex min-h-[240px] w-full flex-col items-center justify-center gap-3 rounded-[28px] border border-dashed border-white/15 bg-white/3 px-6 py-8 text-white/45 hover:border-white/25 hover:text-white/70"
-            >
-              <RiAddLine className="size-8" />
-              <span className="text-[clamp(16px,1.8vw,20px)]">یک هدف و تاریخ شمسی انتخاب کنید</span>
-            </button>
+            <GlassCard tint={tint} blur={blur} className="w-full rounded-[28px] p-0">
+              <button
+                type="button"
+                onClick={startEditing}
+                className="flex min-h-[240px] w-full cursor-pointer flex-col items-center justify-center gap-3 px-6 py-8 text-white/60 transition-colors hover:text-white/85"
+              >
+                <RiAddLine className="size-8" />
+                <span className="text-[clamp(16px,1.8vw,20px)]">
+                  یک هدف و تاریخ شمسی انتخاب کنید
+                </span>
+              </button>
+            </GlassCard>
           )}
         </div>
       </div>
 
       <div className="flex flex-col items-center gap-[clamp(16px,2.4vh,32px)]">
         <MotivationalQuote quote={quote} />
-        <OverlayPrices usdt={usdt} gold={gold} />
+        <OverlayPrices usdt={usdt} gold={gold} glassIntensity={glassIntensity} />
       </div>
     </OverlayClockShell>
   );

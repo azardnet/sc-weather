@@ -2,28 +2,18 @@ import type { ReactNode, RefObject } from "react";
 
 import { CLOCK_THEME_LABELS, CLOCK_THEMES, type ClockTheme } from "../lib/clock-theme";
 import type { SettingsLabels } from "../lib/types";
-import { Button } from "@/components/ui/button";
+import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
+import { Switch } from "@/components/liquid-glass/controls/Switch";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { AzardLogo } from "@/components/ui/logo";
-import {
-  isSelectLayerTarget,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 
 export function LoadingPortal() {
   return (
@@ -42,21 +32,24 @@ interface PortalModalProps {
   container?: HTMLElement | null;
 }
 
-export function PortalModal({ active, text, onClose, container }: PortalModalProps) {
+export function PortalModal({ active, text, onClose }: PortalModalProps) {
   return (
-    <Dialog
+    <GlassDialog
       open={active}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md" container={container}>
-        <DialogHeader>
-          <DialogTitle>Notice</DialogTitle>
-          <DialogDescription>{text}</DialogDescription>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
+      <GlassDialogContent className="font-sans">
+        <GlassDialogTitle>Notice</GlassDialogTitle>
+        <GlassDialogDescription>{text}</GlassDialogDescription>
+        <GlassDialogFooter>
+          <GlassDialogClose variant="solid" onClick={onClose}>
+            OK
+          </GlassDialogClose>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }
 
@@ -67,6 +60,7 @@ interface SettingsPortalProps {
   mapOpacity: number;
   animationDuration: number;
   newsFontSize: number;
+  glassIntensity: number;
   fullScreenImage: boolean;
   clockTheme: ClockTheme;
   clockSound: boolean;
@@ -77,6 +71,7 @@ interface SettingsPortalProps {
   onOpacityChange: (value: string) => void;
   onAnimationChange: (value: string) => void;
   onNewsFontSizeChange: (value: string) => void;
+  onGlassIntensityChange: (value: string) => void;
   onFullScreenImageChange: (checked: boolean) => void;
   onClockThemeChange: (value: ClockTheme) => void;
   onClockSoundChange: (checked: boolean) => void;
@@ -88,22 +83,25 @@ interface SettingsPortalProps {
 }
 
 function SettingRow({
-  htmlFor,
   en,
   fa,
+  valueLabel,
   children,
 }: {
-  htmlFor: string;
   en: string;
   fa: string;
+  valueLabel?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <Label htmlFor={htmlFor}>
+      <span className="text-sm font-medium">
         <span className="rtl:hidden">{en}</span>
         <span className="hidden rtl:inline">{fa}</span>
-      </Label>
+        {valueLabel ? (
+          <span className="ms-2 text-xs tabular-nums opacity-60">{valueLabel}</span>
+        ) : null}
+      </span>
       {children}
     </div>
   );
@@ -116,6 +114,7 @@ export function SettingsPortal({
   mapOpacity,
   animationDuration,
   newsFontSize,
+  glassIntensity,
   fullScreenImage,
   clockTheme,
   clockSound,
@@ -126,6 +125,7 @@ export function SettingsPortal({
   onOpacityChange,
   onAnimationChange,
   onNewsFontSizeChange,
+  onGlassIntensityChange,
   onFullScreenImageChange,
   onClockThemeChange,
   onClockSoundChange,
@@ -133,125 +133,142 @@ export function SettingsPortal({
   onShowForecastChange,
   onReset,
   onSubmit,
-  container,
 }: SettingsPortalProps) {
+  const isPersian = labels.submit === "ذخیره";
+  const themeOptions = CLOCK_THEMES.map((theme) => ({
+    value: theme,
+    label: isPersian ? CLOCK_THEME_LABELS[theme].fa : CLOCK_THEME_LABELS[theme].en,
+  }));
+
   return (
-    <Dialog
+    <GlassDialog
       open={open}
       onOpenChange={(next) => {
         if (!next) onSubmit();
       }}
     >
-      <DialogContent
-        ref={settingsRef}
-        className="sm:max-w-[320px]"
-        container={container}
-        onPointerDownOutside={(event) => {
-          if (isSelectLayerTarget(event.target)) {
-            event.preventDefault();
-          }
-        }}
-        onInteractOutside={(event) => {
-          if (isSelectLayerTarget(event.target)) {
-            event.preventDefault();
-          }
-        }}
-        onFocusOutside={(event) => {
-          if (isSelectLayerTarget(event.target)) {
-            event.preventDefault();
-          }
-        }}
+      <GlassDialogContent
+        tint={0.25 + (glassIntensity / 100) * 0.5}
+        blur={Math.max(4, (glassIntensity / 100) * 16)}
+        className="w-[min(26rem,calc(100%-2rem))] font-sans"
       >
-        <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-        </DialogHeader>
-        <SettingRow htmlFor="clockTheme" en="Clock theme" fa="تم ساعت">
-          <Select
-            value={clockTheme}
-            onValueChange={(value) => onClockThemeChange(value as ClockTheme)}
-          >
-            <SelectTrigger id="clockTheme" size="sm" className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {CLOCK_THEMES.map((theme) => (
-                <SelectItem key={theme} value={theme}>
-                  <span className="rtl:hidden">{CLOCK_THEME_LABELS[theme].en}</span>
-                  <span className="hidden rtl:inline">{CLOCK_THEME_LABELS[theme].fa}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </SettingRow>
-        <SettingRow htmlFor="clockSound" en="Clock sound" fa="صدای ساعت">
-          <Switch id="clockSound" checked={clockSound} onCheckedChange={onClockSoundChange} />
-        </SettingRow>
-        <SettingRow htmlFor="clock24Hour" en="24-hour clock" fa="ساعت ۲۴ ساعته">
-          <Switch id="clock24Hour" checked={clock24Hour} onCheckedChange={onClock24HourChange} />
-        </SettingRow>
-        <SettingRow htmlFor="favcolor" en="Color" fa="رنگ">
-          <Input
-            type="color"
-            id="favcolor"
-            value={color}
-            onChange={(e) => onColorChange(e.target.value)}
-            className="h-9 w-14 cursor-pointer p-1"
-          />
-        </SettingRow>
-        <SettingRow htmlFor="mapOpacity" en="Main opacity" fa="تاری رنگ اصلی">
-          <Slider
-            id="mapOpacity"
-            min={0}
-            max={100}
-            value={[mapOpacity]}
-            onValueChange={([value]) => onOpacityChange(String(value))}
-            className="w-32"
-          />
-        </SettingRow>
-        <SettingRow htmlFor="animationDuration" en="News animation duration" fa="سرعت اخبار">
-          <Slider
-            id="animationDuration"
-            min={60}
-            max={360}
-            value={[animationDuration]}
-            onValueChange={([value]) => onAnimationChange(String(value))}
-            className="w-32"
-          />
-        </SettingRow>
-        <SettingRow htmlFor="newsFontSize" en="News font size" fa="اندازه فونت اخبار">
-          <div className="flex items-center gap-2">
-            <Slider
-              id="newsFontSize"
-              min={12}
-              max={32}
-              value={[newsFontSize]}
-              onValueChange={([value]) => onNewsFontSizeChange(String(value))}
-              className="w-24"
+        <div ref={settingsRef} className="flex flex-col gap-3.5">
+          <GlassDialogTitle>
+            <span className="rtl:hidden">Settings</span>
+            <span className="hidden rtl:inline">تنظیمات</span>
+          </GlassDialogTitle>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium">{isPersian ? "تم ساعت" : "Clock theme"}</span>
+            <GlassTabs
+              aria-label={isPersian ? "تم ساعت" : "Clock theme"}
+              size="sm"
+              value={clockTheme}
+              options={themeOptions}
+              onValueChange={onClockThemeChange}
+              className="w-full justify-between"
             />
-            <span className="w-9 text-end text-xs tabular-nums text-muted-foreground">
-              {newsFontSize}px
-            </span>
           </div>
-        </SettingRow>
-        <SettingRow htmlFor="fullScreenImage" en="Full screen image" fa="عکس تمام صفحه">
-          <Switch
-            id="fullScreenImage"
-            checked={fullScreenImage}
-            onCheckedChange={onFullScreenImageChange}
-          />
-        </SettingRow>
-        <SettingRow htmlFor="showForecast" en="Multi-day forecast" fa="پیش‌بینی چند روز آینده">
-          <Switch id="showForecast" checked={showForecast} onCheckedChange={onShowForecastChange} />
-        </SettingRow>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={onReset}>
-            {labels.reset}
-          </Button>
-          <Button type="button" onClick={onSubmit}>
-            {labels.submit}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+          <div className="flex flex-col gap-3 pt-1">
+            <SettingRow en="Clock sound" fa="صدای ساعت">
+              <Switch label="" size="sm" checked={clockSound} onChange={onClockSoundChange} />
+            </SettingRow>
+
+            <SettingRow en="24-hour clock" fa="ساعت ۲۴ ساعته">
+              <Switch label="" size="sm" checked={clock24Hour} onChange={onClock24HourChange} />
+            </SettingRow>
+
+            <SettingRow en="Full screen image" fa="عکس تمام صفحه">
+              <Switch
+                label=""
+                size="sm"
+                checked={fullScreenImage}
+                onChange={onFullScreenImageChange}
+              />
+            </SettingRow>
+
+            <SettingRow en="Multi-day forecast" fa="پیش‌بینی چند روز آینده">
+              <Switch label="" size="sm" checked={showForecast} onChange={onShowForecastChange} />
+            </SettingRow>
+
+            <SettingRow en="Color" fa="رنگ">
+              <input
+                type="color"
+                id="favcolor"
+                value={color}
+                onChange={(e) => onColorChange(e.target.value)}
+                className="h-8 w-14 cursor-pointer rounded-full border border-current/15 bg-transparent p-0.5"
+              />
+            </SettingRow>
+
+            <SettingRow en="Main opacity" fa="تاری رنگ اصلی" valueLabel={`${mapOpacity}%`}>
+              <div className="w-36">
+                <RangeSlider
+                  label=""
+                  showValue={false}
+                  size="sm"
+                  min={0}
+                  max={100}
+                  value={mapOpacity}
+                  onChange={(value) => onOpacityChange(String(Math.round(value)))}
+                />
+              </div>
+            </SettingRow>
+
+            <SettingRow en="News speed" fa="سرعت اخبار" valueLabel={`${animationDuration}s`}>
+              <div className="w-36">
+                <RangeSlider
+                  label=""
+                  showValue={false}
+                  size="sm"
+                  min={60}
+                  max={360}
+                  value={animationDuration}
+                  onChange={(value) => onAnimationChange(String(Math.round(value)))}
+                />
+              </div>
+            </SettingRow>
+
+            <SettingRow en="News font size" fa="اندازه فونت اخبار" valueLabel={`${newsFontSize}px`}>
+              <div className="w-36">
+                <RangeSlider
+                  label=""
+                  showValue={false}
+                  size="sm"
+                  min={12}
+                  max={32}
+                  value={newsFontSize}
+                  onChange={(value) => onNewsFontSizeChange(String(Math.round(value)))}
+                />
+              </div>
+            </SettingRow>
+
+            <SettingRow en="Glass intensity" fa="میزان شیشه" valueLabel={`${glassIntensity}%`}>
+              <div className="w-36">
+                <RangeSlider
+                  label=""
+                  showValue={false}
+                  size="sm"
+                  min={0}
+                  max={100}
+                  value={glassIntensity}
+                  onChange={(value) => onGlassIntensityChange(String(Math.round(value)))}
+                />
+              </div>
+            </SettingRow>
+          </div>
+
+          <GlassDialogFooter>
+            <GlassDialogClose variant="quiet" onClick={onReset}>
+              {labels.reset}
+            </GlassDialogClose>
+            <GlassDialogClose variant="solid" onClick={onSubmit}>
+              {labels.submit}
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </div>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

@@ -1,4 +1,4 @@
-import type { ChangeEvent, CSSProperties, KeyboardEvent, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { playHourChime } from "../lib/chime";
@@ -14,6 +14,7 @@ import {
   DEFAULT_ANIMATION_DURATION,
   DEFAULT_CITY,
   DEFAULT_COLOR,
+  DEFAULT_GLASS_INTENSITY,
   DEFAULT_NEWS_FONT_SIZE,
   DEFAULT_OPACITY,
   LOADING_DELAY,
@@ -89,6 +90,10 @@ export function useWeatherApp() {
   const [newsFontSize, setNewsFontSize] = useState(
     () => +(localStorage.getItem("news-font-size") || DEFAULT_NEWS_FONT_SIZE),
   );
+  const [glassIntensity, setGlassIntensity] = useState(() => {
+    const raw = localStorage.getItem("glass-intensity");
+    return raw !== null ? +raw : DEFAULT_GLASS_INTENSITY;
+  });
   const [fullScreenImage, setFullScreenImage] = useState(
     () => localStorage.getItem("fsi") === "true",
   );
@@ -627,6 +632,11 @@ export function useWeatherApp() {
     localStorage.setItem("news-font-size", value);
   }, []);
 
+  const handleGlassIntensityChange = useCallback((value: string) => {
+    setGlassIntensity(+value);
+    localStorage.setItem("glass-intensity", value);
+  }, []);
+
   useEffect(() => {
     const onFullScreenChange = () => {
       if (document.fullscreenElement) return;
@@ -682,6 +692,8 @@ export function useWeatherApp() {
     setMapOpacity(+(localStorage.getItem("opacity") || DEFAULT_OPACITY));
     setAnimationDuration(+(localStorage.getItem("animation-duration") || 120));
     setNewsFontSize(+(localStorage.getItem("news-font-size") || DEFAULT_NEWS_FONT_SIZE));
+    const rawGlass = localStorage.getItem("glass-intensity");
+    setGlassIntensity(rawGlass !== null ? +rawGlass : DEFAULT_GLASS_INTENSITY);
   };
 
   const onFullscreen = () => {
@@ -726,6 +738,7 @@ export function useWeatherApp() {
     setMapOpacity(DEFAULT_OPACITY);
     setAnimationDuration(160);
     setNewsFontSize(DEFAULT_NEWS_FONT_SIZE);
+    setGlassIntensity(DEFAULT_GLASS_INTENSITY);
     setMainBlur(false);
     setSettingsOpen(false);
     setFullScreenImage(false);
@@ -736,6 +749,7 @@ export function useWeatherApp() {
     localStorage.setItem("color", DEFAULT_COLOR);
     localStorage.setItem("opacity", String(DEFAULT_OPACITY));
     localStorage.setItem("news-font-size", String(DEFAULT_NEWS_FONT_SIZE));
+    localStorage.setItem("glass-intensity", String(DEFAULT_GLASS_INTENSITY));
     localStorage.setItem("fsi", "false");
     localStorage.setItem("clock_sound", "false");
     localStorage.setItem("clock_24h", "false");
@@ -753,8 +767,10 @@ export function useWeatherApp() {
     mainVisible,
     mainBlur,
     clockTheme,
+    glassIntensity,
     header: {
       visible: headerVisible,
+      glassIntensity,
       direction: headerDir,
       placeholder,
       inputValue,
@@ -762,8 +778,7 @@ export function useWeatherApp() {
       history,
       cityListActive,
       settingsBtnRef: settingsBtnRef as RefObject<HTMLButtonElement | null>,
-      onInputChange: (e: ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
+      onInputValueChange: (value: string) => {
         setInputValue(value);
         const lastChar = [...value].filter((ch) => ch.trim()).at(-1);
         if (!lastChar) return;
@@ -790,6 +805,7 @@ export function useWeatherApp() {
       news,
       animationDuration,
       newsFontSize,
+      glassIntensity,
       prices,
       mapOverlayInterval,
       color,
@@ -817,6 +833,7 @@ export function useWeatherApp() {
       mapOpacity,
       animationDuration,
       newsFontSize,
+      glassIntensity,
       fullScreenImage,
       clockTheme,
       clockSound,
@@ -827,6 +844,7 @@ export function useWeatherApp() {
       onOpacityChange: handleOpacityChange,
       onAnimationChange: handleAnimationChange,
       onNewsFontSizeChange: handleNewsFontSizeChange,
+      onGlassIntensityChange: handleGlassIntensityChange,
       onFullScreenImageChange: (checked: boolean) => {
         setFullScreenImage(checked);
         localStorage.setItem("fsi", String(checked));

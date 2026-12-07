@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 import type { OverlayClockProps } from "./ClockOverlay";
-import { OverlayClockShell, OverlayHeader, OverlayPrices } from "./ClockOverlay";
+import { OverlayClockShell, OverlayHeader, OverlayPrices, overlayGlassProps } from "./ClockOverlay";
+import { GlassCard } from "@/components/liquid-glass/glass-card";
 
 interface Hands {
   hour: number;
@@ -27,9 +28,11 @@ export default function SimpleModeClock({
   city,
   usdt,
   gold,
+  glassIntensity,
   onOpenSettings,
 }: OverlayClockProps & { onOpenSettings: () => void }) {
   const [hands, setHands] = useState(() => getHands(new Date()));
+  const { tint, blur } = overlayGlassProps(glassIntensity);
 
   useEffect(() => {
     let frame = 0;
@@ -42,12 +45,21 @@ export default function SimpleModeClock({
   }, []);
 
   return (
-    <OverlayClockShell onOpenSettings={onOpenSettings}>
-      <OverlayHeader city={city} temperature={temperature} date={date} />
+    <OverlayClockShell onOpenSettings={onOpenSettings} glassIntensity={glassIntensity}>
+      <OverlayHeader
+        city={city}
+        temperature={temperature}
+        date={date}
+        glassIntensity={glassIntensity}
+      />
 
-      <div className="flex flex-col items-center">
+      <GlassCard
+        tint={tint}
+        blur={blur}
+        className="flex items-center justify-center rounded-full p-6"
+      >
         <svg
-          className="h-[min(78vmin,720px)] w-[min(78vmin,720px)] overflow-visible"
+          className="h-[min(64vmin,560px)] w-[min(64vmin,560px)] overflow-visible"
           viewBox="0 0 200 200"
           role="img"
           aria-hidden="true"
@@ -57,7 +69,7 @@ export default function SimpleModeClock({
             y1="12"
             x2="100"
             y2="28"
-            stroke="#8a8a8a"
+            stroke="#9ca3af"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -66,7 +78,7 @@ export default function SimpleModeClock({
             y1="100"
             x2="188"
             y2="100"
-            stroke="#8a8a8a"
+            stroke="#9ca3af"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -75,7 +87,7 @@ export default function SimpleModeClock({
             y1="172"
             x2="100"
             y2="188"
-            stroke="#8a8a8a"
+            stroke="#9ca3af"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -84,7 +96,7 @@ export default function SimpleModeClock({
             y1="100"
             x2="28"
             y2="100"
-            stroke="#8a8a8a"
+            stroke="#9ca3af"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -124,9 +136,9 @@ export default function SimpleModeClock({
           </g>
           <circle cx="100" cy="100" r="4" fill="#e10600" />
         </svg>
-      </div>
+      </GlassCard>
 
-      <OverlayPrices usdt={usdt} gold={gold} />
+      <OverlayPrices usdt={usdt} gold={gold} glassIntensity={glassIntensity} />
     </OverlayClockShell>
   );
 }
