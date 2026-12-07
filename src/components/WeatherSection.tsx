@@ -1,9 +1,10 @@
 import type { CSSProperties, RefObject } from "react";
 
-import type { ClockState, PricesState, WeatherSnapshot } from "../lib/types";
+import type { ClockState, ForecastDay, PricesState, WeatherSnapshot } from "../lib/types";
 import type { SpeedSnapshot } from "../lib/utils";
 import BottomOverlay from "./BottomOverlay";
 import DigitalClock from "./DigitalClock";
+import ForecastStrip from "./ForecastStrip";
 import WeatherData from "./WeatherData";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ interface WeatherSectionProps {
   speed: SpeedSnapshot;
   news: string;
   animationDuration: number;
+  newsFontSize: number;
   prices: PricesState;
   mapOverlayInterval: boolean;
   color: string;
@@ -27,6 +29,8 @@ interface WeatherSectionProps {
   cityTitle: string;
   weather: WeatherSnapshot | null;
   weatherIcon: string | null;
+  showForecast: boolean;
+  forecast: ForecastDay[];
   lastUpdateLabel: string;
   onLastUpdateHover: () => void;
   clock: ClockState;
@@ -43,6 +47,7 @@ export default function WeatherSection({
   speed,
   news,
   animationDuration,
+  newsFontSize,
   prices,
   mapOverlayInterval,
   color,
@@ -52,13 +57,22 @@ export default function WeatherSection({
   cityTitle,
   weather,
   weatherIcon,
+  showForecast,
+  forecast,
   lastUpdateLabel,
   onLastUpdateHover,
   clock,
 }: WeatherSectionProps) {
+  const isFullBleed = style.width === "100vw";
+
   return (
     <section
-      className="relative mt-2.5 mb-0 min-h-0 w-[80vw] flex-1 overflow-hidden bg-cover bg-center bg-no-repeat max-[750px]:w-[calc(90vw-2em)] max-[750px]:text-xs max-[450px]:w-[calc(95vw-1em)] max-[450px]:text-[10px]"
+      className={cn(
+        "relative mt-3 mb-4 min-h-0 w-[88vw] max-w-[1440px] flex-1 overflow-hidden bg-cover bg-center bg-no-repeat transition-[border-radius,width,height] duration-300 max-[750px]:w-[92vw] max-[450px]:w-[95vw]",
+        isFullBleed
+          ? "mt-0 mb-0 max-w-none rounded-none border-0"
+          : "rounded-2xl border border-white/12 shadow-[0_24px_60px_rgba(0,0,0,0.35)] light:border-black/12",
+      )}
       style={{
         opacity,
         backgroundImage: backgroundImage ? `url(${backgroundImage})` : undefined,
@@ -78,24 +92,25 @@ export default function WeatherSection({
         </video>
       </div>
 
-      <div className="h-full w-full" ref={mapRef} />
-
-      <BottomOverlay
-        speed={speed}
-        news={news}
-        animationDuration={animationDuration}
-        prices={prices}
-      />
+      <div className="absolute inset-0 h-full w-full" ref={mapRef} />
 
       <div
         className={cn(
-          "absolute -top-px -left-px z-[1] m-auto flex h-[calc(100%+2px)] w-[calc(100%+2px)] items-baseline justify-center transition-colors duration-[250ms]",
-          mapOverlayInterval && "bg-black/35",
+          "pointer-events-none absolute inset-0 z-[1] transition-colors duration-[250ms]",
+          mapOverlayInterval && "bg-black/30",
         )}
       >
         <span
+          className="absolute inset-0"
+          style={{
+            backgroundColor: color,
+            opacity: mapOpacity / 100,
+          }}
+        />
+        <span className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/45 light:from-white/25 light:via-transparent light:to-white/35" />
+        <span
           className={cn(
-            "absolute right-0 -bottom-[5px] -left-0.5 m-auto h-[35px] w-[calc(100%+4px)]",
+            "absolute right-0 -bottom-[5px] -left-0.5 h-[35px] w-[calc(100%+4px)]",
             showMapOverlayBottom ? "flex" : "hidden",
           )}
           style={{ backgroundColor: color }}
@@ -105,31 +120,32 @@ export default function WeatherSection({
             style={{ backgroundColor: color }}
           />
         </span>
-        <span
-          className="absolute inset-0 -z-[1] m-auto h-[calc(100%+4px)] w-[calc(100%+4px)]"
-          style={{
-            backgroundColor: color,
-            opacity: mapOpacity / 100,
-          }}
+      </div>
+
+      <div className="absolute inset-0 z-[2] flex h-full w-full flex-col justify-between">
+        <WeatherData
+          cityTitle={cityTitle}
+          flagSrc={flagSrc}
+          weather={weather}
+          weatherIcon={weatherIcon}
+          lastUpdateLabel={lastUpdateLabel}
+          onLastUpdateHover={onLastUpdateHover}
         />
-        <div className="mt-[25px] flex w-[90%] flex-col items-center">
-          <h1 className="relative m-0">
-            <span
-              className="absolute -top-2.5 -right-[25px] size-[30px] bg-contain bg-center bg-no-repeat opacity-45 max-[750px]:-top-[5px] max-[750px]:-right-3 max-[750px]:size-5 rtl:right-auto rtl:-left-[25px]"
-              style={flagSrc ? { backgroundImage: `url("${flagSrc}")` } : undefined}
-            />
-            <b className="flex font-ephesis text-[2.5em] tracking-[10px] whitespace-pre capitalize text-white/80 [text-shadow:3px_5px_0_rgba(255,255,255,0.1)] max-[750px]:text-[2em] light:text-black light:[text-shadow:3px_5px_0_rgba(0,0,0,0.2)] rtl:text-[4.5em] rtl:leading-[110px] rtl:tracking-[2px]">
-              {cityTitle}
-            </b>
-          </h1>
-          <WeatherData
-            weather={weather}
-            weatherIcon={weatherIcon}
-            lastUpdateLabel={lastUpdateLabel}
-            onLastUpdateHover={onLastUpdateHover}
-          />
+
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-2">
           <DigitalClock clock={clock} />
+          {showForecast ? (
+            <ForecastStrip days={forecast} isPersian={Boolean(weather?.isPersian)} />
+          ) : null}
         </div>
+
+        <BottomOverlay
+          speed={speed}
+          news={news}
+          animationDuration={animationDuration}
+          newsFontSize={newsFontSize}
+          prices={prices}
+        />
       </div>
     </section>
   );

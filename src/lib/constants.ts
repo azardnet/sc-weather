@@ -16,3 +16,4 @@ export const QUOTE_POOL_TTL = 24 * 60 * 60 * 1000;
 export const DEFAULT_COLOR = "#072322";
 export const DEFAULT_OPACITY = 90;
 export const DEFAULT_ANIMATION_DURATION = 120;
+export const DEFAULT_NEWS_FONT_SIZE = 16;

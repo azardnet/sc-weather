@@ -11,6 +11,13 @@ export interface WeatherSnapshot {
   isPersian: boolean;
 }
 
+export interface ForecastDay {
+  date: string;
+  icon: string;
+  max: number;
+  min: number;
+}
+
 export interface ClockState {
   hour: string;
   second: string;

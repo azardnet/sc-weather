@@ -44,11 +44,11 @@ export default function Header({
     <header
       dir={direction === "right" ? "rtl" : "ltr"}
       className={cn(
-        "relative z-20 mt-[1.9em] flex w-[80vw] shrink-0 justify-between max-[750px]:w-[calc(90vw-2em)] max-[750px]:text-xs max-[450px]:w-[calc(95vw-1em)] max-[450px]:text-[10px]",
+        "relative z-20 mt-4 flex w-[88vw] max-w-[1440px] shrink-0 items-center justify-between gap-3 max-[750px]:mt-3 max-[750px]:w-[92vw] max-[450px]:w-[95vw]",
         visible ? "flex" : "hidden",
       )}
     >
-      <form className="relative w-1/2" onSubmit={(e) => e.preventDefault()}>
+      <form className="relative w-full max-w-md" onSubmit={(e) => e.preventDefault()}>
         <Input
           ref={inputRef}
           type="text"

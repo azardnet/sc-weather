@@ -66,18 +66,22 @@ interface SettingsPortalProps {
   color: string;
   mapOpacity: number;
   animationDuration: number;
+  newsFontSize: number;
   fullScreenImage: boolean;
   clockTheme: ClockTheme;
   clockSound: boolean;
   clock24Hour: boolean;
+  showForecast: boolean;
   labels: SettingsLabels;
   onColorChange: (value: string) => void;
   onOpacityChange: (value: string) => void;
   onAnimationChange: (value: string) => void;
+  onNewsFontSizeChange: (value: string) => void;
   onFullScreenImageChange: (checked: boolean) => void;
   onClockThemeChange: (value: ClockTheme) => void;
   onClockSoundChange: (checked: boolean) => void;
   onClock24HourChange: (checked: boolean) => void;
+  onShowForecastChange: (checked: boolean) => void;
   onReset: () => void;
   onSubmit: () => void;
   container?: HTMLElement | null;
@@ -111,18 +115,22 @@ export function SettingsPortal({
   color,
   mapOpacity,
   animationDuration,
+  newsFontSize,
   fullScreenImage,
   clockTheme,
   clockSound,
   clock24Hour,
+  showForecast,
   labels,
   onColorChange,
   onOpacityChange,
   onAnimationChange,
+  onNewsFontSizeChange,
   onFullScreenImageChange,
   onClockThemeChange,
   onClockSoundChange,
   onClock24HourChange,
+  onShowForecastChange,
   onReset,
   onSubmit,
   container,
@@ -210,12 +218,30 @@ export function SettingsPortal({
             className="w-32"
           />
         </SettingRow>
+        <SettingRow htmlFor="newsFontSize" en="News font size" fa="اندازه فونت اخبار">
+          <div className="flex items-center gap-2">
+            <Slider
+              id="newsFontSize"
+              min={12}
+              max={32}
+              value={[newsFontSize]}
+              onValueChange={([value]) => onNewsFontSizeChange(String(value))}
+              className="w-24"
+            />
+            <span className="w-9 text-end text-xs tabular-nums text-muted-foreground">
+              {newsFontSize}px
+            </span>
+          </div>
+        </SettingRow>
         <SettingRow htmlFor="fullScreenImage" en="Full screen image" fa="عکس تمام صفحه">
           <Switch
             id="fullScreenImage"
             checked={fullScreenImage}
             onCheckedChange={onFullScreenImageChange}
           />
+        </SettingRow>
+        <SettingRow htmlFor="showForecast" en="Multi-day forecast" fa="پیش‌بینی چند روز آینده">
+          <Switch id="showForecast" checked={showForecast} onCheckedChange={onShowForecastChange} />
         </SettingRow>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onReset}>

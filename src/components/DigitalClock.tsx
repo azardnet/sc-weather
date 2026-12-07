@@ -5,23 +5,50 @@ interface DigitalClockProps {
 }
 
 export default function DigitalClock({ clock }: DigitalClockProps) {
+  const dateEn = clock.dateEn.trim();
+  const dateFa = clock.date.trim();
+
   return (
-    <div className="absolute top-[46%] left-1/2 -translate-x-[40%] translate-y-[3vh] rtl:top-[55%] rtl:-translate-x-1/2">
-      <div>
-        <div className="relative flex w-[4.25em] text-[5em] text-white [text-shadow:3px_5px_0_rgba(255,255,255,0.1)] light:text-black light:[text-shadow:3px_5px_0_rgba(0,0,0,0.2)] rtl:w-[3.75em] rtl:text-[5.5em] rtl:[direction:ltr]">
-          <div className="flex font-sans">
-            <span id="time">{clock.hour}</span>
-            <span id="sec">{clock.second}</span>
-          </div>
-          <span className="absolute top-[-0.5em] w-full text-right font-sans text-[0.125em]">
+    <div className="flex select-none flex-col items-center justify-center font-sans">
+      <div className="relative flex items-baseline justify-center text-white [direction:ltr] [text-shadow:0_8px_32px_rgba(0,0,0,0.35)] light:text-black light:[text-shadow:0_4px_20px_rgba(255,255,255,0.45)]">
+        <span
+          id="time"
+          className="text-[clamp(3.75rem,11vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.03em] tabular-nums"
+        >
+          {clock.hour}
+        </span>
+
+        {clock.second ? (
+          <span
+            id="sec"
+            className="text-[clamp(3.75rem,11vw,8.5rem)] leading-[0.9] font-semibold tracking-[-0.03em] tabular-nums text-white/45 light:text-black/40"
+          >
+            {clock.second}
+          </span>
+        ) : null}
+
+        {clock.midday ? (
+          <span className="ms-2 self-start pt-[0.2em] text-[clamp(0.85rem,1.6vw,1.25rem)] leading-none font-medium tracking-[0.14em] text-white/55 light:text-black/50">
             {clock.midday}
           </span>
-        </div>
-        <div className="-mt-[15px] w-full flex justify-between text-center font-sans text-[17px] text-white">
-          <span>{clock.dateEn}</span>
-          {clock.date}
-        </div>
+        ) : null}
       </div>
+
+      {dateEn || dateFa ? (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[clamp(0.85rem,1.35vw,1.1rem)] tracking-[0.02em] text-white/80 [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] light:text-black/75 light:[text-shadow:0_1px_8px_rgba(255,255,255,0.45)] max-[750px]:mt-3 max-[750px]:gap-2">
+          {dateEn ? <span className="leading-none">{dateEn}</span> : null}
+          {dateEn && dateFa ? (
+            <span className="text-white/35 light:text-black/35" aria-hidden="true">
+              •
+            </span>
+          ) : null}
+          {dateFa ? (
+            <span dir="rtl" className="leading-none">
+              {dateFa}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

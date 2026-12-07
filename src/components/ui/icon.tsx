@@ -32,4 +32,5 @@ export {
   RiSunLine,
   RiThunderstormsLine,
   RiWifiLine,
+  RiWindyLine,
 } from "@remixicon/react";

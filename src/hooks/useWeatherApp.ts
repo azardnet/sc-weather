@@ -14,6 +14,7 @@ import {
   DEFAULT_ANIMATION_DURATION,
   DEFAULT_CITY,
   DEFAULT_COLOR,
+  DEFAULT_NEWS_FONT_SIZE,
   DEFAULT_OPACITY,
   LOADING_DELAY,
   MAP_URL,
@@ -22,11 +23,13 @@ import {
   REQUEST_INTERVAL,
   SPEED_DETECTION_DELAY,
 } from "../lib/constants";
+import { fetchForecast } from "../lib/forecast";
 import { cityFromStorage, parseHistory } from "../lib/storage";
 import { applyTheme, clearBodyBlur, setBodyBlurred, setBodyLoaded, setBodyRtl } from "../lib/theme";
 import { translate } from "../lib/translate";
 import type {
   ClockState,
+  ForecastDay,
   Lang,
   PortalModalState,
   PricesState,
@@ -83,6 +86,9 @@ export function useWeatherApp() {
   const [animationDuration, setAnimationDuration] = useState(
     () => +(localStorage.getItem("animation-duration") || DEFAULT_ANIMATION_DURATION),
   );
+  const [newsFontSize, setNewsFontSize] = useState(
+    () => +(localStorage.getItem("news-font-size") || DEFAULT_NEWS_FONT_SIZE),
+  );
   const [fullScreenImage, setFullScreenImage] = useState(
     () => localStorage.getItem("fsi") === "true",
   );
@@ -98,6 +104,11 @@ export function useWeatherApp() {
   const [clock24Hour, setClock24Hour] = useState(
     () => localStorage.getItem("clock_24h") === "true",
   );
+  const [showForecast, setShowForecast] = useState(
+    () => localStorage.getItem("show_forecast") === "true",
+  );
+  const [forecast, setForecast] = useState<ForecastDay[]>([]);
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [portalModal, setPortalModal] = useState<PortalModalState>({
     active: false,
@@ -121,7 +132,7 @@ export function useWeatherApp() {
     second: "",
     midday: "",
     date: "",
-    dateEn: ""
+    dateEn: "",
   });
   const [news, setNews] = useState("");
   const [prices, setPrices] = useState<PricesState>({
@@ -304,17 +315,21 @@ export function useWeatherApp() {
         if (result && city && !result.message) {
           setCityTitle(isPersian ? city : (result.name ?? ""));
 
-          if (result.coord?.lat) {
+          if (result.coord?.lat != null && result.coord?.lon != null) {
+            cacheDataRef.current = {
+              lat: result.coord.lat,
+              lon: result.coord.lon,
+            };
+            setCoords({
+              lat: result.coord.lat,
+              lon: result.coord.lon,
+            });
             const hasVideo = CITY_HAVE_VIDEO.some((i) => i.id === result.id);
             if (hasVideo) {
               clearMap();
               setShowMapOverlayBottom(false);
               markLoaded();
             } else if (!cityHasImage(result.id!)) {
-              cacheDataRef.current = {
-                lat: result.coord.lat,
-                lon: result.coord.lon,
-              };
               setShowMapOverlayBottom(true);
               setWeatherBg(null);
               createMap(result.coord.lat, result.coord.lon);
@@ -391,9 +406,7 @@ export function useWeatherApp() {
         }
       }
 
-      fetch(
-        `https://azard.net/sc/get/?city=${cityNameParam}&lang=${lang}`,
-      )
+      fetch(`https://azard.net/sc/get/?city=${cityNameParam}&lang=${lang}`)
         .then((res) => res.json() as Promise<any>)
         .then((result) => computeUI(result, cityNameParam, interval));
     },
@@ -561,6 +574,21 @@ export function useWeatherApp() {
   }, [fetchGoldPrices, fetchMarketPrices, fetchNews]);
 
   useEffect(() => {
+    if (!showForecast || !coords) return;
+    let cancelled = false;
+    fetchForecast(coords.lat, coords.lon)
+      .then((days) => {
+        if (!cancelled) setForecast(days);
+      })
+      .catch(() => {
+        if (!cancelled) setForecast([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showForecast, coords]);
+
+  useEffect(() => {
     if (!videoRef.current || !videoSrc) return;
     videoRef.current.load();
     videoRef.current.play().catch(() => {});
@@ -594,6 +622,11 @@ export function useWeatherApp() {
     [],
   );
 
+  const handleNewsFontSizeChange = useCallback((value: string) => {
+    setNewsFontSize(+value);
+    localStorage.setItem("news-font-size", value);
+  }, []);
+
   useEffect(() => {
     const onFullScreenChange = () => {
       if (document.fullscreenElement) return;
@@ -601,11 +634,7 @@ export function useWeatherApp() {
 
       setHeaderVisible(true);
       setShowMapOverlayBottom(true);
-      setWeatherStyle({
-        marginTop: "10px",
-        width: "80vw",
-        height: "calc(80vh + 40px)",
-      });
+      setWeatherStyle({});
       const lastId = +(localStorage.getItem("last_search_id") || 0);
       if (!cityHasImage(lastId)) createMap();
     };
@@ -652,6 +681,7 @@ export function useWeatherApp() {
     setFullScreenImage(localStorage.getItem("fsi") === "true");
     setMapOpacity(+(localStorage.getItem("opacity") || DEFAULT_OPACITY));
     setAnimationDuration(+(localStorage.getItem("animation-duration") || 120));
+    setNewsFontSize(+(localStorage.getItem("news-font-size") || DEFAULT_NEWS_FONT_SIZE));
   };
 
   const onFullscreen = () => {
@@ -665,8 +695,11 @@ export function useWeatherApp() {
       });
     } else {
       setWeatherStyle({
-        width: "calc(100vw - 160px)",
-        height: "calc(100vh - 110px)",
+        width: "calc(100vw - 80px)",
+        height: "calc(100vh - 64px)",
+        marginTop: "32px",
+        marginBottom: "32px",
+        maxWidth: "none",
       });
     }
     document.documentElement.requestFullscreen();
@@ -692,17 +725,21 @@ export function useWeatherApp() {
     applyTheme(DEFAULT_COLOR);
     setMapOpacity(DEFAULT_OPACITY);
     setAnimationDuration(160);
+    setNewsFontSize(DEFAULT_NEWS_FONT_SIZE);
     setMainBlur(false);
     setSettingsOpen(false);
     setFullScreenImage(false);
     setClockSound(false);
     setClock24Hour(false);
+    setShowForecast(false);
     applyClockTheme(DEFAULT_CLOCK_THEME);
     localStorage.setItem("color", DEFAULT_COLOR);
     localStorage.setItem("opacity", String(DEFAULT_OPACITY));
+    localStorage.setItem("news-font-size", String(DEFAULT_NEWS_FONT_SIZE));
     localStorage.setItem("fsi", "false");
     localStorage.setItem("clock_sound", "false");
     localStorage.setItem("clock_24h", "false");
+    localStorage.setItem("show_forecast", "false");
   };
 
   const onLastUpdateHover = () => {
@@ -752,6 +789,7 @@ export function useWeatherApp() {
       speed,
       news,
       animationDuration,
+      newsFontSize,
       prices,
       mapOverlayInterval,
       color,
@@ -761,6 +799,8 @@ export function useWeatherApp() {
       cityTitle,
       weather,
       weatherIcon,
+      showForecast,
+      forecast,
       lastUpdateLabel,
       onLastUpdateHover,
       clock,
@@ -776,14 +816,17 @@ export function useWeatherApp() {
       color,
       mapOpacity,
       animationDuration,
+      newsFontSize,
       fullScreenImage,
       clockTheme,
       clockSound,
       clock24Hour,
+      showForecast,
       labels: settingsLabels,
       onColorChange: handleColorChange,
       onOpacityChange: handleOpacityChange,
       onAnimationChange: handleAnimationChange,
+      onNewsFontSizeChange: handleNewsFontSizeChange,
       onFullScreenImageChange: (checked: boolean) => {
         setFullScreenImage(checked);
         localStorage.setItem("fsi", String(checked));
@@ -798,6 +841,10 @@ export function useWeatherApp() {
       onClock24HourChange: (checked: boolean) => {
         setClock24Hour(checked);
         localStorage.setItem("clock_24h", String(checked));
+      },
+      onShowForecastChange: (checked: boolean) => {
+        setShowForecast(checked);
+        localStorage.setItem("show_forecast", String(checked));
       },
       onReset: onSettingsReset,
       onSubmit: () => {
